@@ -1,0 +1,39 @@
+Lab 1 - Sequential code optimization
+Exercise 1: The peak rate of a core  --  SOLUTION
+
+(a) Integers: 4 additions per cycle (the four ALUs), that is
+    4 x 3.6 = 14.4 billion per second. 1 multiplication per cycle (one
+    ALU multiplies): 3.6 billion per second. A multiplication takes 3
+    cycles, but the multiplier is a small pipeline: a new multiplication
+    starts in every cycle, while the two previous ones are still in it.
+    So the latency does not count here: the number of operations per
+    second is limited by the number of units (a throughput).
+
+(b) Real numbers: 2 additions per cycle (pipes 2 and 3) and
+    2 multiplications per cycle (pipes 0 and 1): 7.2 billion per second
+    of each. Together 4 flops per cycle: 4 x 3.6 = 14.4 GFLOPS for the
+    core, 8 x 14.4 = 115.2 GFLOPS for the processor. Two FMAs per cycle
+    give the same number: each one is a multiplication and an addition.
+    The peak rate of the lecture is four times higher, 16 flops per cycle
+    (57.6 GFLOPS for one core, 460.8 for the processor): it counts
+    instructions that compute on four doubles at a time (session 5).
+
+(c) Real numbers: a new division every 5 cycles, 3.6 / 5 = 0.72 billion
+    (720 million) per second. Integers: one division at a time, 10 to
+    40 cycles each: 90 to 360 million per second. For the first divider
+    we use the 5 cycles between two starts (its throughput), not the 13
+    cycles of one division (its latency): divisions that do not depend on
+    each other overlap in the divider. The divider of integers takes them
+    one by one: for it, the two numbers are the same. Ten times fewer
+    divisions than additions of real numbers per second; for integers, 40
+    to 160 times fewer. In a hot loop, a division is the first thing to
+    look at.
+
+(d) One multiplication and one addition per element, every 3 cycles:
+    2 / 3 = 0.67 flops per cycle, 0.67 / 4 = 17% of the peak rate of
+    question (b), and 4% of the 16 flops per cycle of the lecture.
+    Why so little? Each addition to the sum waits for the previous one,
+    and an addition takes 3 cycles: the loop starts one addition every 3
+    cycles, where the two adders could start six. The ALUs, the
+    multipliers and the adders are almost idle: the core is not short of
+    units, it is waiting.

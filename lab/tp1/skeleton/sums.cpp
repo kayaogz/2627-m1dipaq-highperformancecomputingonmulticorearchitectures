@@ -16,7 +16,7 @@
 //  comments; this is the only file you submit for this exercise).
 //
 //  (c) Cycles per element and speedups with 1, 2, 4 and 8 sums. How do
-//      you explain each number? Why are 8 sums not faster than 4?
+//      you explain each number? Why are 8 sums not twice as fast as 4?
 //
 //  (d) Are the four results identical? Why? Why does the compiler not
 //      create the sums itself?
@@ -179,19 +179,19 @@ int main()
     b[i] = (seed >> 8) / 16777216.0;
   }
 
-  // (provided) are the versions correct, on N and on M elements?
-  printf("N = %d\n", N);
+  // (provided) are the versions correct, on n = 1000 and n = 1003 elements?
+  printf("n = %d\n", N);
   check("dot2", dot2(a, b, N), dot1(a, b, N));
   check("dot4", dot4(a, b, N), dot1(a, b, N));
   check("dot8", dot8(a, b, N), dot1(a, b, N));
-  printf("M = %d\n", M);
+  printf("n = %d\n", M);
   check("dot2", dot2(a, b, M), dot1(a, b, M));
   check("dot4", dot4(a, b, M), dot1(a, b, M));
   check("dot8", dot8(a, b, M), dot1(a, b, M));
 
   // (provided) the measurements of questions (c), (d) and (e)
   double result = 0.0, c;
-  printf("cycles per element, N = %d:\n", N);
+  printf("cycles per element, n = %d:\n", N);
   c = cycles_per_element([&] { result = dot1(a, b, N); }, N, ghz);
   printf("  1 sum : %5.2f   result %.17g\n", c, result);
   c = cycles_per_element([&] { result = dot2(a, b, N); }, N, ghz);
