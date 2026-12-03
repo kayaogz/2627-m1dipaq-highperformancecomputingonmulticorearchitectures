@@ -38,12 +38,12 @@ The plan of the sessions is tentative and may shift as we go:
 
 - **Session 1:** The anatomy of a CPU core architecture
 - **Session 2:** CPU core architecture (cont.); sequential code optimization, part 1
-- **Session 3:** Sequential code optimization, part 2 (TP1)
-- **Session 4:** The memory architecture and memory optimizations (TP2, + mini-exam 1)
-- **Session 5:** Advanced SIMD programming with AVX2 (TP3, + mini-exam 2)
-- **Session 6:** Multicore architecture optimizations; multithreading with OpenMP (TP4, +
+- **Session 3:** Sequential code optimization, part 2 (Lab 1)
+- **Session 4:** Memory architecture and optimizations (Lab 2, + mini-exam 1)
+- **Session 5:** Advanced SIMD programming with AVX2 (Lab 3, + mini-exam 2)
+- **Session 6:** Multicore architecture optimizations; multithreading with OpenMP (Lab 4, +
   mini-exam 3)
-- **Session 7:** Advanced OpenMP: task parallelism (TP5, + mini-exam 4)
+- **Session 7:** Advanced OpenMP: task parallelism (Lab 5, + mini-exam 4)
 
 ## Course material
 
@@ -52,7 +52,7 @@ The plan of the sessions is tentative and may shift as we go:
   answers.
 - **Slides:** in `course/cmN-<topic>/`, with the example programs of the lecture in
   `src/`. The slides are derived from the lecture notes and do not hold everything.
-- **Labs:** in `lab/tpN/`: the handout, the skeleton code in `skeleton/` (one file per
+- **Labs:** in `lab/labN/`: the handout, the skeleton code in `skeleton/` (one file per
   exercise) and, once posted, the solutions in `solution/` (code and slides).
 
 ## Evaluation
@@ -154,7 +154,7 @@ The first time, get the course material onto your machine:
 
    The course material is now in the folder
    `2627-m1dipaq-highperformancecomputingonmulticorearchitectures` of `workspace`, with
-   the skeleton of each lab in `lab/tpN/skeleton`.
+   the skeleton of each lab in `lab/labN/skeleton`.
 
 The next times, update it from inside this folder with `git pull`: the material and the
 labs of the next sessions arrive this way. The folder of the machine has no backup: keep a

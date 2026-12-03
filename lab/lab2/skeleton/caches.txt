@@ -1,0 +1,23 @@
+Lab 2 - Memory optimizations
+Exercise 1: The caches of your machine  --  ANSWERS
+
+Exercise 1 is done on paper. Write your answers below, one slot per
+question, and send this file with the source files of the lab.
+
+(a) Processor; size of one L1 data cache, of one L2 cache and of one
+    L3 cache.
+
+
+(b) Doubles that each cache holds; largest n for three n x n matrices
+    in the L1 data cache, in the L2 cache, in the L3 cache.
+
+
+(c) Sizes of data at which the version with three sums changes speed;
+    comparison with the sizes of the caches.
+
+
+(d) Why the version with one sum keeps the same speed much longer.
+
+
+(e) Bytes per second that the memory delivers for the largest arrays.
+
