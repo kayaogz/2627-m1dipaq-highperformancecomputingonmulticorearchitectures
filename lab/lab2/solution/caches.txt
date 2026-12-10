@@ -1,0 +1,53 @@
+Lab 2 - Memory optimizations
+Exercise 1: The caches of your machine  --  SOLUTION
+
+(The numbers depend on the machine: these are those of an Intel Xeon
+Gold 6126, medians of six runs of stairs.cpp. Another machine of
+MyDocker can have another processor.)
+
+(a) lscpu: Intel(R) Xeon(R) Gold 6126 CPU @ 2.60GHz, two processors of
+    12 cores. L1d cache: 768 KiB for 24 instances: 32 KB each, one per
+    core. L2 cache: 24 MiB for 24 instances: 1 MB each, one per core.
+    L3 cache: 38.5 MiB for 2 instances: 19.25 MB each, one per
+    processor, shared by its 12 cores. (lscpu writes KiB and MiB for
+    our KB and MB.)
+
+(b) A double takes 8 bytes: the L1 data cache holds 4096 doubles, the
+    L2 cache 131 072, the L3 cache about 2.5 million. Three n x n
+    matrices take 24 n^2 bytes: n <= 36 for L1, n <= 209 for L2,
+    n <= 917 for L3.
+
+(c) Three sums, cycles per element: 1.33 up to 24 KB of data, 1.38 to
+    1.42 from 48 KB to 768 KB, 2.0 to 2.2 from 1.5 MB to 12 MB, then
+    2.9 (24 MB), 3.7 (48 MB) and 4.1 to 4.3 (from 96 MB on). The speed
+    changes where the data no longer fit in a cache: between 24 and
+    48 KB (L1, 32 KB: a small step), between 768 KB and 1.5 MB (L2,
+    1 MB), between 12 and 24 MB (L3, 19.25 MB); beyond, the data come
+    from the memory.
+
+(d) With one sum the loop takes 4 cycles per element on this server
+    (3 on the Zen 2 core of the lecture) because of the chain of its
+    sum: it asks for 16 bytes every 4 cycles, a flow that every cache
+    can deliver. With three sums the loop asks for the same 16 bytes
+    every 1.3 cycles, three times more: the faster a loop is, the more
+    its speed depends on where its data are.
+    The loop with one sum slows down only when the data come from the
+    memory (4.5 to 5.0 cycles from 24 MB on). There the memory delivers
+    one element every 4.3 cycles (question (e)) and the chain of the
+    sum allows one every 3.9: a loop takes the larger of the two, 4.3.
+    It is what the loop with three sums does: max(1.3, 4.3) = 4.3.
+    With one sum we measure 5.0: when two limits are close to each
+    other, the loop is a little slower than the larger one, as in
+    Lab 1 (exercise 3(c)).
+    In short: three sums are compute-bound with the data in the L1 and
+    L2 caches, memory-bound in the L3 cache and in the memory. One sum
+    is memory-bound in the memory only; in the three caches it is
+    neither: the chain decides, and both the units of the core and the
+    memory are partly idle.
+
+(e) 4.32 cycles per element at 3.36 GHz: 3.36e9 / 4.32 = 778 million
+    elements per second, of 16 bytes each: 12.4 GB per second.
+    This is what one core receives, not what the memory can deliver:
+    the 6 channels of DDR4-2666 of this processor carry about 128 GB
+    per second. One core receives about a tenth of it: it is limited
+    by its lines in flight (Little's law, chapter 3).
