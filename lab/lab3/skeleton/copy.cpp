@@ -12,6 +12,7 @@
 #include <chrono>      // timing
 #include <cpuid.h>     // name of the processor
 #include <cstdio>      // printf
+#include <cstdlib>     // std::aligned_alloc, std::free
 #include <immintrin.h> // the vector types and the intrinsics
 #include <vector>      // std::vector
 
@@ -130,11 +131,15 @@ int main()
   check(SMALL);     // question (a): n is a multiple of 4
   check(SMALL + 3); // question (b): n is not a multiple of 4
 
-  // (provided) the two functions, in cycles per element
-  std::vector<double> va(LARGE), vb(LARGE, 0.0);
-  double *a = va.data(), *b = vb.data();
-  for (int i = 0; i < LARGE; i++)
+  // (provided) the two functions, in cycles per element. The two arrays
+  // start at a multiple of 64 bytes, the size of a cache line: no vector
+  // of four doubles lies across two cache lines
+  double *a = (double *) std::aligned_alloc(64, LARGE * sizeof(double));
+  double *b = (double *) std::aligned_alloc(64, LARGE * sizeof(double));
+  for (int i = 0; i < LARGE; i++) {
     a[i] = i;
+    b[i] = 0.0;
+  }
   printf("cycles per element     one at a time   four at a time\n");
   for (int n : {SMALL, LARGE}) {
     long nreps = 400000000L / n; // each measurement copies 400 million
@@ -144,5 +149,7 @@ int main()
                                    ghz);
     printf("  n = %8d          %6.2f           %6.2f\n", n, cs, cv);
   }
+  std::free(a);
+  std::free(b);
   return 0;
 }

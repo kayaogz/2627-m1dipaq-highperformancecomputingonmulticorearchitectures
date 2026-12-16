@@ -27,8 +27,8 @@
 #include <chrono>      // timing
 #include <cpuid.h>     // name of the processor
 #include <cstdio>      // printf
+#include <cstdlib>     // std::aligned_alloc, std::free
 #include <immintrin.h> // the vector types and the intrinsics
-#include <vector>      // std::vector
 
 const int NMEASUREMENTS = 3; // measurements; the smallest time is kept
 
@@ -155,6 +155,17 @@ void matmul_kernel12(const double *a, const double *b, double *c, int n,
 }
 
 // ---------------------------------------------------------------------
+//  Helper (provided): an array of count doubles that starts at a
+//  multiple of 64 bytes, the size of a cache line (release it with
+//  std::free). A row of our matrices is a whole number of cache lines:
+//  no vector of four doubles lies across two cache lines.
+// ---------------------------------------------------------------------
+double *aligned_doubles(long count)
+{
+  return (double *) std::aligned_alloc(64, count * sizeof(double));
+}
+
+// ---------------------------------------------------------------------
 //  Helper (provided): does this version compute the same matrix as
 //  matmul_tiled, to the last bit, on a small product? (With -mfma the
 //  compiler computes matmul_tiled with the FMA instruction too.)
@@ -164,13 +175,15 @@ typedef void (*Product)(const double *, const double *, double *, int, int);
 bool check(Product product, const char *name)
 {
   const int n = 240, t = 120;
-  std::vector<double> a(n * n), b(n * n), c(n * n, 0.0), ref(n * n);
+  double *a = aligned_doubles(n * n), *b = aligned_doubles(n * n);
+  double *c = aligned_doubles(n * n), *ref = aligned_doubles(n * n);
   for (int i = 0; i < n * n; i++) {
     a[i] = 1.0 + (i % 7) * 0.25;
     b[i] = 2.0 - (i % 5) * 0.125;
+    c[i] = 0.0;
   }
-  matmul_tiled(a.data(), b.data(), ref.data(), n, t);
-  product(a.data(), b.data(), c.data(), n, t);
+  matmul_tiled(a, b, ref, n, t);
+  product(a, b, c, n, t);
   bool same = true, zero = true;
   for (int i = 0; i < n * n; i++) {
     if (c[i] != ref[i]) same = false;
@@ -180,6 +193,10 @@ bool check(Product product, const char *name)
     printf("[%s] C is zero: function not written yet?\n", name);
   else
     printf("[%s] %s\n", name, same ? "OK" : "WRONG");
+  std::free(a);
+  std::free(b);
+  std::free(c);
+  std::free(ref);
   return same;
 }
 
@@ -202,11 +219,13 @@ int main()
   for (int v = 0; v < 4; v++)
     written[v] = check(products[v], names[v]);
 
-  // (provided) the matrices: numbers between 1 and 2, without a pattern
-  std::vector<double> va(N * N), vb(N * N), vc(N * N, 0.0);
-  double *a = va.data(), *b = vb.data(), *c = vc.data();
+  // (provided) the matrices, each one aligned on the cache lines:
+  // numbers between 1 and 2, without a pattern
+  double *a = aligned_doubles(N * N), *b = aligned_doubles(N * N);
+  double *c = aligned_doubles(N * N);
   unsigned int seed = 2026;
   for (int i = 0; i < N * N; i++) {
+    c[i] = 0.0;
     seed = seed * 1664525u + 1013904223u;
     a[i] = 1.0 + (seed >> 8) / 16777216.0;
     seed = seed * 1664525u + 1013904223u;
@@ -228,5 +247,8 @@ int main()
                                  ghz);
     printf("  %-26s %6.1f   %6.1f\n", names[v], one, all);
   }
+  std::free(a);
+  std::free(b);
+  std::free(c);
   return 0;
 }
