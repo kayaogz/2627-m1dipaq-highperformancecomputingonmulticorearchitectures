@@ -3,7 +3,7 @@
 #include <omp.h>
 #include <chrono>
 
-double now() { // wall-clock time in seconds (not OpenMP)
+double now() { // wall-clock time in seconds
   using namespace std::chrono;
   auto t = high_resolution_clock::now().time_since_epoch();
   return duration<double>(t).count();
